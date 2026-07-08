@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Upload audio — Accent Recognition{% endblock %}
+
+{% block body_class %}page-upload{% endblock %}
+
+{% block content %}
+<section class="page-head animate-in">
+    <h1 class="page-title">Upload audio</h1>
+    <p class="page-lead">Upload a <strong>.wav</strong> file or record from your microphone. Files are stored under <code>media/uploads/</code>.</p>
+</section>
+
+<section class="upload-panel animate-in">
+    <form class="upload-form card-elevated" method="post" action="{% url 'upload_audio' %}" enctype="multipart/form-data" id="upload-form">
+        {% csrf_token %}
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload WAV file">
+            <input type="file" name="audio" id="audio-input" class="dropzone-input" accept=".wav,audio/wav" hidden>
+            <div class="dropzone-icon" aria-hidden="true"></div>
+            <p class="dropzone-title"><strong>Drag &amp; drop</strong> a WAV or click to browse</p>
+            <p class="dropzone-file" id="file-label">No file selected</p>
+        </div>
+
+        <div class="record-panel card-elevated" id="record-panel">
+            <h2 class="record-title">Record from microphone</h2>
+            <p class="record-hint">Uses your browser microphone (<code>getUserMedia</code>). Audio is encoded as WAV in the browser, then uploaded like a file.</p>
+            <div class="record-controls">
+                <button type="button" class="btn btn-secondary" id="btn-record-start">Start recording</button>
+                <button type="button" class="btn btn-secondary" id="btn-record-stop" disabled>Stop</button>
+                <span class="record-timer" id="record-timer" aria-live="polite">00:00</span>
+            </div>
+            <p class="record-status" id="record-status"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="submit-upload" disabled>Save to server</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/upload.js' %}"></script>
+{% endblock %}

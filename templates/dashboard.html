@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard — Accent Recognition{% endblock %}
+
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block content %}
+<section class="page-head animate-in">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-lead">Hello, <strong>{{ user.username }}</strong>. Here is a quick overview of your workspace.</p>
+</section>
+
+<div class="grid-stats animate-in stagger">
+    <article class="stat-card card-elevated">
+        <div class="stat-icon stat-icon--wave" aria-hidden="true"></div>
+        <div class="stat-body">
+            <span class="stat-label">Recent analyses</span>
+            <span class="stat-value">—</span>
+            <span class="stat-hint">Connect your pipeline to populate</span>
+        </div>
+    </article>
+    <article class="stat-card card-elevated">
+        <div class="stat-icon stat-icon--mic" aria-hidden="true"></div>
+        <div class="stat-body">
+            <span class="stat-label">Audio uploads</span>
+            <span class="stat-value">—</span>
+            <span class="stat-hint">Track uploads from the upload page</span>
+        </div>
+    </article>
+    <article class="stat-card card-elevated">
+        <div class="stat-icon stat-icon--spark" aria-hidden="true"></div>
+        <div class="stat-body">
+            <span class="stat-label">Model status</span>
+            <span class="stat-value">Ready</span>
+            <span class="stat-hint">Place weights under <code>ml_models/</code></span>
+        </div>
+    </article>
+</div>
+
+<section class="panel card-elevated animate-in">
+    <h2 class="panel-title">Quick actions</h2>
+    <div class="action-row">
+        <a href="{% url 'upload_audio' %}" class="btn btn-primary">Upload audio</a>
+        <a href="{% url 'home' %}" class="btn btn-secondary">Home</a>
+    </div>
+</section>
+{% endblock %}

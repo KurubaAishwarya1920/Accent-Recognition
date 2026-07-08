@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Accent Prediction Results{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        {% if result %}
+        <h2>Accent Recognition Result</h2>
+        <p><strong>Predicted accent:</strong> {{ result }}</p>
+        {% if accent_confidence_pct is not None %}
+        <p><strong>Confidence:</strong> {{ accent_confidence_pct }}%</p>
+        {% endif %}
+        <p><strong>Pitch level:</strong> {{ pitch }}</p>
+        {% if accent_probs %}
+        <h3 class="mt-4">All accent probabilities</h3>
+        <ul class="list-disc pl-6">
+            {% for accent, pct in accent_probs.items %}
+            <li><span class="capitalize">{{ accent }}</span>: {{ pct }}%</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <audio controls>
+            <source src="{{ file }}" type="audio/wav">
+        </audio>
+        {% else %}
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Accent Prediction Results</h1>
+            <p class="text-gray-600">Analysis of "{{ filename }}"</p>
+        </div>
+
+        <!-- Main Result Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Predicted Accent -->
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-32 h-32 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mb-4">
+                        <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Predicted Accent</h2>
+                    <div class="text-3xl font-bold text-blue-600 capitalize mb-2">{{ results.predicted_accent }}</div>
+                    <div class="text-gray-600">Confidence: <span class="font-semibold">{{ results.confidence|floatformat:1 }}</span></div>
+                </div>
+
+                <!-- Pitch Analysis -->
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-32 h-32 bg-gradient-to-br from-green-500 to-teal-600 rounded-full mb-4">
+                        <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Pitch Analysis</h2>
+                    <div class="text-3xl font-bold text-green-600 capitalize mb-2">{{ results.pitch_category }}</div>
+                    <div class="text-gray-600">Average: <span class="font-semibold">{{ results.avg_pitch|floatformat:1 }} Hz</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audio Visualizations -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h3 class="text-xl font-bold text-gray-800 mb-6">Audio Analysis Visualizations</h3>
+            <div class="space-y-8">
+                <!-- Waveform -->
+                <div>
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                        </svg>
+                        Waveform
+                    </h4>
+                    <div class="bg-gray-50 rounded-lg p-4 overflow-hidden">
+                        <img src="{{ results.waveform_url }}" 
+                             alt="Audio Waveform" 
+                             class="w-full h-auto rounded-lg shadow-md"
+                             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'100\' viewBox=\'0 0 400 100\'%3E%3Crect width=\'400\' height=\'100\' fill=\'%23f3f4f6\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'Arial\' font-size=\'14\' fill=\'%236b7280\'%3EWaveform visualization%3C/text%3E%3C/svg%3E'">
+                    </div>
+                </div>
+                
+                <!-- Spectrogram -->
+                <div>
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Spectrogram
+                    </h4>
+                    <div class="bg-gray-50 rounded-lg p-4 overflow-hidden">
+                        <img src="{{ results.spectrogram_url }}" 
+                             alt="Audio Spectrogram" 
+                             class="w-full h-auto rounded-lg shadow-md"
+                             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'200\' viewBox=\'0 0 400 200\'%3E%3Crect width=\'400\' height=\'200\' fill=\'%23f3f4f6\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'Arial\' font-size=\'14\' fill=\'%236b7280\'%3ESpectrogram visualization%3C/text%3E%3C/svg%3E'">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confidence Bar -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h3 class="text-xl font-bold text-gray-800 mb-6">Prediction Confidence</h3>
+            <div class="space-y-4">
+                {% for accent, probability in results.all_probabilities.items %}
+                <div class="flex items-center">
+                    <div class="w-32 text-right pr-4">
+                        <span class="font-semibold capitalize text-gray-700">{{ accent }}</span>
+                    </div>
+                    <div class="flex-1 bg-gray-200 rounded-full h-8 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-end pr-3 transition-all duration-500 ease-out"
+                             style="width: {{ probability|floatformat:0 }}%">
+                            <span class="text-white text-sm font-semibold">{{ probability|floatformat:1 }}%</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Additional Analysis -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Analysis Details</h3>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center py-2 border-b">
+                        <span class="text-gray-600">File Name:</span>
+                        <span class="font-semibold">{{ filename }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b">
+                        <span class="text-gray-600">Primary Accent:</span>
+                        <span class="font-semibold capitalize">{{ results.predicted_accent }}</span>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center py-2 border-b">
+                        <div class="text-gray-600">Pitch Category:</div>
+                        <span class="font-semibold capitalize">{{ results.pitch_category }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b">
+                        <div class="text-gray-600">Confidence Level:</div>
+                        <span class="font-semibold">{{ results.confidence|floatformat:1 }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{% url 'predict_accent' %}" 
+               class="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-semibold text-center">
+                <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+                Analyze Another File
+            </a>
+            <a href="{% url 'dashboard' %}" 
+               class="px-8 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors duration-200 font-semibold text-center">
+                <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                Back to Dashboard
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if not result %}
+<script>
+// Add animation to confidence bars when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    const bars = document.querySelectorAll('.bg-gradient-to-r');
+    bars.forEach((bar, index) => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 100 * index);
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

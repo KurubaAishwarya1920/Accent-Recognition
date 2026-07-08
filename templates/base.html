@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Accent Recognition{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="bg-grid" aria-hidden="true"></div>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="{% url 'home' %}">
+                <span class="brand-mark"></span>
+                <span>Accent</span>
+            </a>
+            <nav class="nav" aria-label="Main">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} is-active{% endif %}">Dashboard</a>
+                    <a href="{% url 'upload_audio' %}" class="nav-link{% if request.resolver_match.url_name == 'upload_audio' %} is-active{% endif %}">Upload</a>
+                    <form class="nav-logout" action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-link{% if request.resolver_match.url_name == 'login' %} is-active{% endif %}">Log in</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Sign up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="main shell" id="main">
+        {% if messages %}
+            <ul class="messages" role="status">
+                {% for message in messages %}
+                    <li class="message message-{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="shell footer-inner">
+            <span>Accent Recognition</span>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

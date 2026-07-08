@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Log in — Accent Recognition{% endblock %}
+
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-panel animate-in">
+    <div class="auth-card card-elevated">
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-sub">Sign in to continue to your dashboard.</p>
+
+        <form class="form-stack" method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-error" role="alert">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            {% for field in form %}
+            <label class="field" for="{{ field.id_for_label }}">
+                <span class="field-label">{{ field.label }}</span>
+                {{ field }}
+                {% if field.errors %}<span class="field-error">{{ field.errors.0 }}</span>{% endif %}
+            </label>
+            {% endfor %}
+
+            <input type="hidden" name="next" value="{{ next|default:'' }}">
+
+            <button type="submit" class="btn btn-primary btn-block">Log in</button>
+        </form>
+
+        <p class="auth-alt">No account? <a href="{% url 'register' %}">Create one</a></p>
+    </div>
+</section>
+{% endblock %}
