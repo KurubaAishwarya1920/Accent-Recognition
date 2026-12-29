@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-x$ty^zu$kb4+5-e6%%y$-^xsu1aj@!^@u08p%_u9w=mr8rsq+r
 DEBUG = True
 
 ALLOWED_HOSTS = ALLOWED_HOSTS = [
-    'accent-recognition-1.onrender.com',
+    'accent-recognition-2.onrender.com',
     '127.0.0.1',
     'localhost',
 ]
